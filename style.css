@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Sharkship Exact Design Tokens & Typography
+   Extracted from app.sharkship.in (Next.js - Poppins)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap');
+
+:root {
+  --shark-blue: #174fa3;
+  --shark-blue-dark: #0f3c80;
+  --shark-blue-light: #eff6ff;
+  --shark-blue-bar: #def1f8;
+  --shark-bg: #f8fafc;
+  --shark-border: #e2e8f0;
+  --shark-text-main: #0f172a;
+  --shark-text-muted: #64748b;
+  --shark-text-light: #94a3b8;
+}
+
+* {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--shark-bg);
+  color: var(--shark-text-main);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Sidebar transition */
+.sidebar-transition {
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Card hover animation */
+.metric-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+/* India SVG Map styling */
+.state-path {
+  transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
+  cursor: pointer;
+}
+.state-path:hover {
+  filter: brightness(0.92);
+  stroke: #174fa3 !important;
+  stroke-width: 1.6 !important;
+}
+
+/* Floating Map Tooltip */
+#map-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.95);
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 50;
+  display: none;
+  white-space: nowrap;
+}
