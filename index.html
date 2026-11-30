@@ -194,11 +194,54 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         </button>
 
-        <!-- User Profile Dropdown -->
-        <div class="flex items-center gap-2.5 pl-3 border-l border-[#e2e8f0] cursor-pointer">
-          <span class="text-sm font-bold text-[#64748b]">FS</span>
-          <span class="text-sm font-bold text-[#1e293b]">Florva Studio</span>
-          <svg class="w-4 h-4 text-[#94a3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7 7"/></svg>
+        <!-- User Profile Dropdown / Store Switcher -->
+        <div class="relative">
+          <button type="button" id="store-profile-btn" class="flex items-center gap-2.5 pl-3 border-l border-[#e2e8f0] cursor-pointer hover:opacity-85 transition-opacity">
+            <span id="header-store-avatar" class="w-8 h-8 rounded-full bg-[#e5a000] text-white flex items-center justify-center text-xs font-bold shadow-sm">01</span>
+            <div class="text-left hidden sm:block">
+              <span id="header-store-name" class="text-sm font-semibold text-[#1e293b] block leading-tight">Store 01</span>
+              <span id="header-store-sub" class="text-[11px] text-[#64748b] block">EVOC LAB · 60 Days</span>
+            </div>
+            <svg class="w-4 h-4 text-[#94a3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7 7"/></svg>
+          </button>
+
+          <!-- Store Menu Dropdown -->
+          <div id="store-dropdown-menu" class="hidden absolute right-0 mt-2 w-72 bg-white border border-[#e2e8f0] rounded-2xl shadow-xl z-50 p-2 text-sm">
+            <div class="px-3 py-1.5 text-xs font-semibold text-[#64748b] border-b border-[#f1f5f9] mb-1">Switch Store</div>
+            
+            <button type="button" class="store-select-btn w-full px-3 py-2.5 text-left rounded-xl hover:bg-[#f8fafc] flex items-center justify-between transition-colors cursor-pointer" data-store="1">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-[#e5a000] text-white flex items-center justify-center text-xs font-bold shadow-sm flex-shrink-0">01</span>
+                <div>
+                  <div class="font-semibold text-[#0f172a] text-xs">Store 01 (EVOC LAB)</div>
+                  <div class="text-[11px] text-[#64748b]">1,086 Orders · 60 Days · ₹499</div>
+                </div>
+              </div>
+              <span class="store-check-1 text-[#174fa3] font-bold text-sm">✓</span>
+            </button>
+
+            <button type="button" class="store-select-btn w-full px-3 py-2.5 text-left rounded-xl hover:bg-[#f8fafc] flex items-center justify-between transition-colors cursor-pointer" data-store="2">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-[#008060] text-white flex items-center justify-center text-xs font-bold shadow-sm flex-shrink-0">02</span>
+                <div>
+                  <div class="font-semibold text-[#0f172a] text-xs">Store 02 (YOUTH RC)</div>
+                  <div class="text-[11px] text-[#64748b]">3,847 Orders · 90 Days · ₹599</div>
+                </div>
+              </div>
+              <span class="store-check-2 hidden text-[#174fa3] font-bold text-sm">✓</span>
+            </button>
+
+            <button type="button" class="store-select-btn w-full px-3 py-2.5 text-left rounded-xl hover:bg-[#f8fafc] flex items-center justify-between transition-colors cursor-pointer" data-store="3">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-[#2c6ecb] text-white flex items-center justify-center text-xs font-bold shadow-sm flex-shrink-0">03</span>
+                <div>
+                  <div class="font-semibold text-[#0f172a] text-xs">Store 03 (Dropdash Prime)</div>
+                  <div class="text-[11px] text-[#64748b]">846 Orders · 30 Days · ₹499</div>
+                </div>
+              </div>
+              <span class="store-check-3 hidden text-[#174fa3] font-bold text-sm">✓</span>
+            </button>
+          </div>
         </div>
 
       </div>
@@ -214,10 +257,38 @@
           <div class="flex items-center justify-between">
             <h1 class="text-2xl font-semibold tracking-tight text-[#0f172a]">Dashboard</h1>
             
-            <!-- Date Filter Pill -->
-            <div class="border border-[#cbd5e1] rounded-xl bg-white px-4 py-2 text-sm font-bold text-[#334155] shadow-sm flex items-center gap-2.5 cursor-pointer hover:bg-gray-50">
-              <svg class="w-4 h-4 text-[#64748b]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>19.11.2026 - 26.11.2026</span>
+            <!-- Date Filter Pill with interactive dropdown -->
+            <div class="relative">
+              <button type="button" id="date-filter-btn" class="border border-[#cbd5e1] rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#334155] shadow-sm flex items-center gap-2.5 cursor-pointer hover:bg-gray-50 transition-colors">
+                <svg class="w-4 h-4 text-[#64748b]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span id="selected-date-text">Last 60 Days (01.10.2026 - 30.11.2026)</span>
+                <svg class="w-3.5 h-3.5 text-[#64748b] ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7 7"/></svg>
+              </button>
+
+              <!-- Date Options Dropdown Menu -->
+              <div id="date-filter-menu" class="hidden absolute right-0 mt-2 w-64 bg-white border border-[#e2e8f0] rounded-2xl shadow-xl z-50 p-2 text-sm space-y-1">
+                <div class="px-3 py-1 text-xs font-semibold text-[#64748b] border-b border-[#f1f5f9] mb-1">Time Period</div>
+                <button type="button" class="date-period-btn w-full px-3 py-2 text-left rounded-xl hover:bg-[#f1f5f9] flex items-center justify-between transition-colors cursor-pointer" data-period="today">
+                  <span class="font-medium text-[#0f172a]">Today</span>
+                  <span class="text-xs text-[#64748b]">30.11.2026</span>
+                </button>
+                <button type="button" class="date-period-btn w-full px-3 py-2 text-left rounded-xl hover:bg-[#f1f5f9] flex items-center justify-between transition-colors cursor-pointer" data-period="7days">
+                  <span class="font-medium text-[#0f172a]">Last 7 Days</span>
+                  <span class="text-xs text-[#64748b]">24.11 - 30.11</span>
+                </button>
+                <button type="button" class="date-period-btn w-full px-3 py-2 text-left rounded-xl hover:bg-[#f1f5f9] flex items-center justify-between transition-colors cursor-pointer" data-period="30days">
+                  <span class="font-medium text-[#0f172a]">Last 30 Days</span>
+                  <span class="text-xs text-[#64748b]">01.11 - 30.11</span>
+                </button>
+                <button type="button" class="date-period-btn w-full px-3 py-2 text-left rounded-xl hover:bg-[#f1f5f9] flex items-center justify-between transition-colors cursor-pointer" data-period="60days">
+                  <span class="font-medium text-[#0f172a]">Last 60 Days</span>
+                  <span class="text-xs text-[#64748b]">01.10 - 30.11</span>
+                </button>
+                <button type="button" id="opt-90days" class="date-period-btn hidden w-full px-3 py-2 text-left rounded-xl hover:bg-[#f1f5f9] flex items-center justify-between transition-colors cursor-pointer" data-period="90days">
+                  <span class="font-medium text-[#0f172a]">Last 90 Days</span>
+                  <span class="text-xs text-[#64748b]">01.09 - 30.11</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -239,8 +310,8 @@
           <!-- Card 1: Today's Order -->
           <div class="metric-card bg-[#eff6ff] border border-[#bfdbfe] rounded-2xl p-5 flex items-center justify-between shadow-sm">
             <div>
-              <div class="text-sm font-medium text-[#64748b]">Today's Order</div>
-              <div class="text-2xl font-semibold text-[#0f172a] mt-1">1 Orders</div>
+              <div id="metric-order-label" class="text-sm font-medium text-[#64748b]">Total Orders</div>
+              <div id="metric-order-val" class="text-2xl font-semibold text-[#0f172a] mt-1">1,086 Orders</div>
               <div class="text-xs font-bold text-emerald-600 mt-1.5 flex items-center gap-1">
                 <span>↑</span> +100% vs past day
               </div>
@@ -253,8 +324,8 @@
           <!-- Card 2: Today's Revenue -->
           <div class="metric-card bg-[#f0fdf4] border border-[#bbf7d0] rounded-2xl p-5 flex items-center justify-between shadow-sm">
             <div>
-              <div class="text-sm font-medium text-[#64748b]">Today's Revenue</div>
-              <div class="text-2xl font-semibold text-[#0f172a] mt-1">₹879</div>
+              <div id="metric-revenue-label" class="text-sm font-medium text-[#64748b]">Revenue</div>
+              <div id="metric-revenue-val" class="text-2xl font-semibold text-[#0f172a] mt-1">₹ 5,41,914</div>
               <div class="text-xs font-bold text-emerald-600 mt-1.5 flex items-center gap-1">
                 <span>↑</span> +100% vs past day
               </div>
@@ -268,7 +339,7 @@
           <div class="metric-card bg-[#fff7ed] border border-[#fed7aa] rounded-2xl p-5 flex items-center justify-between shadow-sm">
             <div>
               <div class="text-sm font-medium text-[#64748b]">Average Shipping</div>
-              <div class="text-2xl font-semibold text-[#0f172a] mt-1">₹104.5</div>
+              <div id="metric-shipping-val" class="text-2xl font-semibold text-[#0f172a] mt-1">₹104.5</div>
               <div class="text-xs font-bold text-[#c2410c] mt-1.5">Min: ₹54.00</div>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-white border border-[#fed7aa] flex items-center justify-center text-[#ea580c] shadow-sm flex-shrink-0">
@@ -279,9 +350,9 @@
           <!-- Card 4: Today's Delivery -->
           <div class="metric-card bg-[#faf5ff] border border-[#e9d5ff] rounded-2xl p-5 flex items-center justify-between shadow-sm">
             <div>
-              <div class="text-sm font-medium text-[#64748b]">Today's Delivery</div>
-              <div class="text-2xl font-semibold text-[#0f172a] mt-1">0</div>
-              <div class="text-xs font-bold text-[#7e22ce] mt-1.5">0% vs past day</div>
+              <div id="metric-delivery-label" class="text-sm font-medium text-[#64748b]">Delivered</div>
+              <div id="metric-delivery-val" class="text-2xl font-semibold text-[#0f172a] mt-1">792</div>
+              <div id="metric-delivery-growth" class="text-xs font-bold text-[#7e22ce] mt-1.5">72.9% completion</div>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-white border border-[#e9d5ff] flex items-center justify-center text-[#9333ea] shadow-sm flex-shrink-0">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -302,7 +373,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">To Be Processed</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0</div>
+                <div id="shipment-to-process" class="text-2xl font-semibold text-[#0f172a] mt-0.5">14</div>
               </div>
             </div>
 
@@ -313,7 +384,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">Ready to Ship</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">1</div>
+                <div id="shipment-ready" class="text-2xl font-semibold text-[#0f172a] mt-0.5">145</div>
               </div>
             </div>
 
@@ -324,7 +395,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">In Transit</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">2</div>
+                <div id="shipment-in-transit" class="text-2xl font-semibold text-[#0f172a] mt-0.5">56</div>
               </div>
             </div>
 
@@ -335,7 +406,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">Out for Delivery</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0</div>
+                <div id="shipment-out-delivery" class="text-2xl font-semibold text-[#0f172a] mt-0.5">201</div>
               </div>
             </div>
 
@@ -346,7 +417,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">Delivered</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0</div>
+                <div id="shipment-delivered" class="text-2xl font-semibold text-[#0f172a] mt-0.5">792</div>
               </div>
             </div>
 
@@ -357,7 +428,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">RTO</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0</div>
+                <div id="shipment-rto" class="text-2xl font-semibold text-[#0f172a] mt-0.5">293</div>
               </div>
             </div>
 
@@ -375,7 +446,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">NDR Order</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">1</div>
+                <div id="ndr-order" class="text-2xl font-semibold text-[#0f172a] mt-0.5">64</div>
               </div>
             </div>
 
@@ -385,7 +456,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">Re-attempted</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0</div>
+                <div id="ndr-reattempted" class="text-2xl font-semibold text-[#0f172a] mt-0.5">48</div>
               </div>
             </div>
 
@@ -395,7 +466,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">NDR Delivered</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0</div>
+                <div id="ndr-delivered" class="text-2xl font-semibold text-[#0f172a] mt-0.5">32</div>
               </div>
             </div>
 
@@ -405,7 +476,7 @@
               </div>
               <div>
                 <div class="text-xs font-medium text-[#64748b] leading-tight">NDR Returned</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0</div>
+                <div id="ndr-returned" class="text-2xl font-semibold text-[#0f172a] mt-0.5">32</div>
               </div>
             </div>
 
@@ -656,19 +727,19 @@
             <div class="flex items-center gap-8 self-end md:self-auto">
               <div>
                 <div class="text-xs font-semibold text-[#64748b]">Total Orders</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">2</div>
+                <div id="courier-total" class="text-2xl font-semibold text-[#0f172a] mt-0.5">1,086</div>
               </div>
               <div class="border-l border-[#e2e8f0] pl-8">
                 <div class="text-xs font-semibold text-[#64748b]">Delivered</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0</div>
+                <div id="courier-delivered" class="text-2xl font-semibold text-[#0f172a] mt-0.5">792</div>
               </div>
               <div class="border-l border-[#e2e8f0] pl-8">
                 <div class="text-xs font-semibold text-[#64748b]">Returned</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0</div>
+                <div id="courier-returned" class="text-2xl font-semibold text-[#0f172a] mt-0.5">293</div>
               </div>
               <div class="border-l border-[#e2e8f0] pl-8">
                 <div class="text-xs font-semibold text-[#64748b]">Delivery %</div>
-                <div class="text-2xl font-semibold text-[#0f172a] mt-0.5">0.0%</div>
+                <div id="courier-percent" class="text-2xl font-semibold text-[#0f172a] mt-0.5">72.9%</div>
               </div>
             </div>
           </div>
@@ -681,23 +752,23 @@
               <div class="font-semibold text-base text-[#0f172a] border-b border-[#e2e8f0] pb-2">Amazon ATS</div>
               <div class="flex items-center justify-between text-[#334155]">
                 <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></span> Total Orders:</span>
-                <strong class="font-semibold text-[#0f172a]">2</strong>
+                <strong id="legend-total" class="font-semibold text-[#0f172a]">1,086</strong>
               </div>
               <div class="flex items-center justify-between text-[#334155]">
                 <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#ec4899]"></span> In Transit:</span>
-                <strong class="font-semibold text-[#0f172a]">2</strong>
+                <strong id="legend-in-transit" class="font-semibold text-[#0f172a]">56</strong>
               </div>
               <div class="flex items-center justify-between text-[#334155]">
                 <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#f97316]"></span> Delivered:</span>
-                <strong class="font-semibold text-[#0f172a]">0</strong>
+                <strong id="legend-delivered" class="font-semibold text-[#0f172a]">792</strong>
               </div>
               <div class="flex items-center justify-between text-[#334155]">
                 <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#a855f7]"></span> Returned:</span>
-                <strong class="font-semibold text-[#0f172a]">0</strong>
+                <strong id="legend-returned" class="font-semibold text-[#0f172a]">293</strong>
               </div>
               <div class="flex items-center justify-between text-[#334155]">
                 <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#14b8a6]"></span> Delivery %:</span>
-                <strong class="font-semibold text-[#0f172a]">0%</strong>
+                <strong id="legend-percent" class="font-semibold text-[#0f172a]">72.9%</strong>
               </div>
             </div>
 
