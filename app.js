@@ -558,21 +558,47 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // 3. Store Selection Handlers
-  document.querySelectorAll(".store-select-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
+  // 3. Dynamic Store Dropdown & Selection Handlers
+  function renderStoreDropdown() {
+    if (!storeDropdownMenu) return;
+    const entries = Object.entries(SHARKSHIP_DATA);
+    storeDropdownMenu.innerHTML = entries.map(([id, st]) => {
+      const isSelected = String(id) === String(currentStoreId);
+      const sub = st.name.includes('(') ? st.name.split('(')[1].replace(')', '') : (st.shortName || '');
+      return `
+        <button type="button" data-store="${id}" class="store-select-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#f1f5f9] transition-colors text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full ${st.avatarBg || 'bg-[#e5a000]'} text-white flex items-center justify-center text-[11px] font-bold">${st.avatar || String(id).padStart(2, '0')}</span>
+            <div>
+              <div class="font-semibold text-[#0f172a] text-xs">${st.name}</div>
+              ${sub ? `<div class="text-[11px] text-[#64748b]">${sub}</div>` : ''}
+            </div>
+          </div>
+          <span class="store-check-${id} ${isSelected ? '' : 'hidden'} text-[#174fa3] font-bold text-sm">✓</span>
+        </button>`;
+    }).join('');
+  }
+
+  renderStoreDropdown();
+
+  if (storeDropdownMenu) {
+    storeDropdownMenu.addEventListener("click", (e) => {
+      const btn = e.target.closest(".store-select-btn");
+      if (!btn) return;
       const storeId = parseInt(btn.dataset.store, 10);
       if (SHARKSHIP_DATA[storeId]) {
         currentStoreId = storeId;
         localStorage.setItem("sharkship_store_id", currentStoreId);
-        // Default period for newly selected store
-        currentPeriod = currentStoreId === 2 ? "90days" : (currentStoreId === 3 ? "30days" : "60days");
+        const availPeriods = Object.keys(SHARKSHIP_DATA[currentStoreId].periods || {});
+        const preferred = currentStoreId === 2 ? "90days" : (currentStoreId === 3 ? "30days" : "60days");
+        currentPeriod = availPeriods.includes(preferred) ? preferred : (availPeriods[0] || "today");
         localStorage.setItem("sharkship_period", currentPeriod);
-        if (storeDropdownMenu) storeDropdownMenu.classList.add("hidden");
+        storeDropdownMenu.classList.add("hidden");
+        renderStoreDropdown();
         updateSharkshipUI();
       }
     });
-  });
+  }
 
   // 4. Date Period Selection Handlers
   document.querySelectorAll(".date-period-btn").forEach(btn => {
@@ -610,9 +636,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (headerSub) headerSub.textContent = store.name.split("(")[1]?.replace(")", "") || store.name;
 
     // B. Checkmarks in Store Dropdown
-    [1, 2, 3].forEach(id => {
+    Object.keys(SHARKSHIP_DATA).forEach(id => {
       const chk = document.querySelector(`.store-check-${id}`);
-      if (chk) chk.classList.toggle("hidden", id !== currentStoreId);
+      if (chk) chk.classList.toggle("hidden", String(id) !== String(currentStoreId));
     });
 
     // C. 90 Days option visibility (only for Store 02)

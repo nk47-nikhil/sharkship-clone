@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sharkship — Migrate &amp; Seed</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .card { background: #1e293b; border-radius: 16px; padding: 32px; max-width: 600px; width: 100%; box-shadow: 0 25px 50px rgba(0,0,0,.3); }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    p.sub { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 4px; margin-top: 16px; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 14px; }
+    input:focus { outline: none; border-color: #6366f1; }
+    .btns { display: flex; gap: 12px; margin-top: 24px; }
+    button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s; }
+    .btn-migrate { background: #6366f1; color: #fff; }
+    .btn-migrate:hover { background: #4f46e5; }
+    .btn-seed { background: #10b981; color: #fff; }
+    .btn-seed:hover { background: #059669; }
+    .btn-clear { background: #ef4444; color: #fff; }
+    .btn-clear:hover { background: #dc2626; }
+    #log { margin-top: 20px; background: #0f172a; border-radius: 8px; padding: 16px; font-family: 'SF Mono', monospace; font-size: 13px; max-height: 300px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; }
+    .ok { color: #10b981; }
+    .err { color: #ef4444; }
+    .info { color: #60a5fa; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>🦈 Sharkship — Migrate &amp; Seed</h1>
+  <p class="sub">Create tables and seed sample data into your Turso database.</p>
+
+  <label>Turso DB URL</label>
+  <input id="url" placeholder="libsql://your-db-name-your-org.turso.io" />
+
+  <label>Turso Auth Token</label>
+  <input id="token" type="password" placeholder="paste your token here" />
+
+  <div class="btns">
+    <button class="btn-migrate" onclick="migrate()">🗄️ Migrate</button>
+    <button class="btn-seed" onclick="seed()">🌱 Seed</button>
+    <button class="btn-clear" onclick="clearAll()">🗑️ Clear</button>
+  </div>
+
+  <div id="log"></div>
+</div>
+
+<script>
+const logEl = document.getElementById('log');
+function log(msg, cls = '') { logEl.innerHTML += `<span class="${cls}">${msg}</span>\n`; logEl.scrollTop = logEl.scrollHeight; }
+
+async function turso(sql) {
+  const url = document.getElementById('url').value.trim().replace('libsql://', 'https://') + '/v2/pipeline';
+  const token = document.getElementById('token').value.trim();
+  if (!url || !token) { log('❌ Enter URL and Token first', 'err'); return null; }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requests: [{ type: 'execute', stmt: { sql } }, { type: 'close' }] })
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + await res.text());
+  return res.json();
+}
+
+async function tursoBatch(sqls) {
+  const url = document.getElementById('url').value.trim().replace('libsql://', 'https://') + '/v2/pipeline';
+  const token = document.getElementById('token').value.trim();
+  if (!url || !token) { log('❌ Enter URL and Token first', 'err'); return null; }
+
+  const requests = sqls.map(sql => ({ type: 'execute', stmt: { sql } }));
+  requests.push({ type: 'close' });
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requests })
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + await res.text());
+  return res.json();
+}
+
+/* ── MIGRATE ── */
+async function migrate() {
+  log('── Migrating Sharkship tables ──', 'info');
+  try {
+    await tursoBatch([
+      `CREATE TABLE IF NOT EXISTS sharkship_stores (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         name TEXT NOT NULL,
+         short_name TEXT DEFAULT '',
+         avatar TEXT DEFAULT '01',
+         avatar_bg TEXT DEFAULT 'bg-[#e5a000]',
+         product_price REAL DEFAULT 499,
+         created_at TEXT DEFAULT (datetime('now'))
+       )`,
+      `CREATE TABLE IF NOT EXISTS sharkship_periods (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         store_id INTEGER NOT NULL REFERENCES sharkship_stores(id) ON DELETE CASCADE,
+         period_key TEXT NOT NULL DEFAULT 'today',
+         label TEXT DEFAULT 'Today',
+         date_range TEXT DEFAULT '',
+         total_orders INTEGER DEFAULT 0,
+         revenue TEXT DEFAULT '₹ 0',
+         growth_revenue TEXT DEFAULT '+0%',
+         avg_shipping TEXT DEFAULT '₹ 0',
+         min_shipping TEXT DEFAULT 'Min: ₹0',
+         delivery_count INTEGER DEFAULT 0,
+         growth_delivery TEXT DEFAULT '0%',
+         ship_to_process INTEGER DEFAULT 0,
+         ship_ready INTEGER DEFAULT 0,
+         ship_in_transit INTEGER DEFAULT 0,
+         ship_out_for_delivery INTEGER DEFAULT 0,
+         ship_delivered INTEGER DEFAULT 0,
+         ship_rto INTEGER DEFAULT 0,
+         ndr_order INTEGER DEFAULT 0,
+         ndr_reattempted INTEGER DEFAULT 0,
+         ndr_delivered INTEGER DEFAULT 0,
+         ndr_returned INTEGER DEFAULT 0,
+         courier_total INTEGER DEFAULT 0,
+         courier_delivered INTEGER DEFAULT 0,
+         courier_returned INTEGER DEFAULT 0,
+         courier_delivery_percent TEXT DEFAULT '0%',
+         courier_in_transit INTEGER DEFAULT 0,
+         created_at TEXT DEFAULT (datetime('now'))
+       )`
+    ]);
+    log('✅ sharkship_stores — created', 'ok');
+    log('✅ sharkship_periods — created', 'ok');
+  } catch (e) {
+    log('❌ Migration failed: ' + e.message, 'err');
+  }
+}
+
+/* ── SEED ── */
+async function seed() {
+  log('── Seeding sample data ──', 'info');
+  try {
+    // Insert 2 sample stores
+    await tursoBatch([
+      `INSERT INTO sharkship_stores (name, short_name, avatar, avatar_bg, product_price)
+       VALUES ('SunRise Deals', 'SRD', '01', 'bg-[#e5a000]', 499)`,
+      `INSERT INTO sharkship_stores (name, short_name, avatar, avatar_bg, product_price)
+       VALUES ('FashionHub Express', 'FHE', '02', 'bg-[#3b82f6]', 799)`
+    ]);
+    log('✅ 2 stores inserted', 'ok');
+
+    // Seed periods for store 1
+    await tursoBatch([
+      `INSERT INTO sharkship_periods (store_id, period_key, label, date_range, total_orders, revenue, growth_revenue, avg_shipping, min_shipping, delivery_count, growth_delivery, ship_to_process, ship_ready, ship_in_transit, ship_out_for_delivery, ship_delivered, ship_rto, ndr_order, ndr_reattempted, ndr_delivered, ndr_returned, courier_total, courier_delivered, courier_returned, courier_delivery_percent, courier_in_transit)
+       VALUES (1, 'today', 'Today', 'Dec 08', 24, '₹ 11,976', '+12%', '₹ 72', 'Min: ₹55', 18, '+8%', 6, 4, 5, 3, 18, 2, 3, 2, 1, 0, 24, 18, 2, '75%', 4)`,
+
+      `INSERT INTO sharkship_periods (store_id, period_key, label, date_range, total_orders, revenue, growth_revenue, avg_shipping, min_shipping, delivery_count, growth_delivery, ship_to_process, ship_ready, ship_in_transit, ship_out_for_delivery, ship_delivered, ship_rto, ndr_order, ndr_reattempted, ndr_delivered, ndr_returned, courier_total, courier_delivered, courier_returned, courier_delivery_percent, courier_in_transit)
+       VALUES (1, 'yesterday', 'Yesterday', 'Dec 07', 32, '₹ 15,968', '+18%', '₹ 68', 'Min: ₹52', 28, '+15%', 0, 0, 2, 2, 28, 4, 5, 3, 2, 1, 32, 28, 4, '87.5%', 0)`,
+
+      `INSERT INTO sharkship_periods (store_id, period_key, label, date_range, total_orders, revenue, growth_revenue, avg_shipping, min_shipping, delivery_count, growth_delivery, ship_to_process, ship_ready, ship_in_transit, ship_out_for_delivery, ship_delivered, ship_rto, ndr_order, ndr_reattempted, ndr_delivered, ndr_returned, courier_total, courier_delivered, courier_returned, courier_delivery_percent, courier_in_transit)
+       VALUES (1, 'last7', 'Last 7 Days', 'Dec 01 – Dec 08', 185, '₹ 92,315', '+22%', '₹ 65', 'Min: ₹48', 156, '+20%', 6, 4, 8, 11, 156, 12, 18, 12, 8, 4, 185, 156, 12, '84.3%', 17)`,
+
+      `INSERT INTO sharkship_periods (store_id, period_key, label, date_range, total_orders, revenue, growth_revenue, avg_shipping, min_shipping, delivery_count, growth_delivery, ship_to_process, ship_ready, ship_in_transit, ship_out_for_delivery, ship_delivered, ship_rto, ndr_order, ndr_reattempted, ndr_delivered, ndr_returned, courier_total, courier_delivered, courier_returned, courier_delivery_percent, courier_in_transit)
+       VALUES (1, 'last30', 'Last 30 Days', 'Nov 08 – Dec 08', 724, '₹ 3,61,276', '+30%', '₹ 62', 'Min: ₹45', 638, '+28%', 6, 4, 22, 54, 638, 48, 62, 45, 32, 18, 724, 638, 48, '88.1%', 38)`
+    ]);
+    log('✅ 4 periods for store 1 (SunRise Deals)', 'ok');
+
+    // Seed periods for store 2
+    await tursoBatch([
+      `INSERT INTO sharkship_periods (store_id, period_key, label, date_range, total_orders, revenue, growth_revenue, avg_shipping, min_shipping, delivery_count, growth_delivery, ship_to_process, ship_ready, ship_in_transit, ship_out_for_delivery, ship_delivered, ship_rto, ndr_order, ndr_reattempted, ndr_delivered, ndr_returned, courier_total, courier_delivered, courier_returned, courier_delivery_percent, courier_in_transit)
+       VALUES (2, 'today', 'Today', 'Dec 08', 15, '₹ 11,985', '+8%', '₹ 85', 'Min: ₹65', 11, '+5%', 4, 3, 2, 1, 11, 1, 2, 1, 1, 0, 15, 11, 1, '73.3%', 3)`,
+
+      `INSERT INTO sharkship_periods (store_id, period_key, label, date_range, total_orders, revenue, growth_revenue, avg_shipping, min_shipping, delivery_count, growth_delivery, ship_to_process, ship_ready, ship_in_transit, ship_out_for_delivery, ship_delivered, ship_rto, ndr_order, ndr_reattempted, ndr_delivered, ndr_returned, courier_total, courier_delivered, courier_returned, courier_delivery_percent, courier_in_transit)
+       VALUES (2, 'yesterday', 'Yesterday', 'Dec 07', 22, '₹ 17,578', '+14%', '₹ 78', 'Min: ₹60', 19, '+10%', 0, 0, 1, 2, 19, 3, 4, 2, 2, 1, 22, 19, 3, '86.4%', 0)`,
+
+      `INSERT INTO sharkship_periods (store_id, period_key, label, date_range, total_orders, revenue, growth_revenue, avg_shipping, min_shipping, delivery_count, growth_delivery, ship_to_process, ship_ready, ship_in_transit, ship_out_for_delivery, ship_delivered, ship_rto, ndr_order, ndr_reattempted, ndr_delivered, ndr_returned, courier_total, courier_delivered, courier_returned, courier_delivery_percent, courier_in_transit)
+       VALUES (2, 'last7', 'Last 7 Days', 'Dec 01 – Dec 08', 142, '₹ 1,13,458', '+19%', '₹ 74', 'Min: ₹55', 118, '+16%', 4, 3, 6, 11, 118, 10, 14, 9, 6, 3, 142, 118, 10, '83.1%', 14)`,
+
+      `INSERT INTO sharkship_periods (store_id, period_key, label, date_range, total_orders, revenue, growth_revenue, avg_shipping, min_shipping, delivery_count, growth_delivery, ship_to_process, ship_ready, ship_in_transit, ship_out_for_delivery, ship_delivered, ship_rto, ndr_order, ndr_reattempted, ndr_delivered, ndr_returned, courier_total, courier_delivered, courier_returned, courier_delivery_percent, courier_in_transit)
+       VALUES (2, 'last30', 'Last 30 Days', 'Nov 08 – Dec 08', 580, '₹ 4,63,420', '+25%', '₹ 70', 'Min: ₹50', 502, '+22%', 4, 3, 18, 53, 502, 42, 55, 38, 28, 15, 580, 502, 42, '86.6%', 34)`
+    ]);
+    log('✅ 4 periods for store 2 (FashionHub Express)', 'ok');
+
+    log('🎉 Seeding complete!', 'ok');
+  } catch (e) {
+    log('❌ Seed failed: ' + e.message, 'err');
+  }
+}
+
+/* ── CLEAR ── */
+async function clearAll() {
+  if (!confirm('This will DELETE all data from sharkship_stores and sharkship_periods. Continue?')) return;
+  log('── Clearing all sharkship data ──', 'info');
+  try {
+    await tursoBatch([
+      'DELETE FROM sharkship_periods',
+      'DELETE FROM sharkship_stores'
+    ]);
+    log('✅ All sharkship data cleared', 'ok');
+  } catch (e) {
+    log('❌ Clear failed: ' + e.message, 'err');
+  }
+}
+</script>
+</body>
+</html>

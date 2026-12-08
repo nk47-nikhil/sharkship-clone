@@ -10,9 +10,18 @@
       { type: 'execute', stmt: { sql } },
       { type: 'close' }
     ]};
-    const r = await fetch('/api/query', {
+    const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.endsWith('.local');
+    const hasLocalCreds = typeof TURSO_URL !== 'undefined' && TURSO_URL && typeof TURSO_TOKEN !== 'undefined' && TURSO_TOKEN;
+    const endpoint = (isLocal && hasLocalCreds)
+      ? TURSO_URL.replace('libsql://', 'https://') + '/v2/pipeline'
+      : '/api/query';
+    const headers = { 'Content-Type': 'application/json' };
+    if (isLocal && hasLocalCreds) {
+      headers['Authorization'] = 'Bearer ' + TURSO_TOKEN;
+    }
+    const r = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(body)
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
