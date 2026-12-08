@@ -447,7 +447,12 @@ const SHARKSHIP_DATA = {
   }
 };
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  // Wait for DB data to load (falls back to hardcoded if it fails)
+  if (window._sharkshipDBReady) {
+    try { await window._sharkshipDBReady; } catch(e) { /* fallback data used */ }
+  }
+
   let currentStoreId = 1;
   let currentPeriod = "60days";
 
